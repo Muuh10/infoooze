@@ -1,5 +1,4 @@
 const chalk = require('chalk');
-const chalkAnimation = require('chalk-animation');
 const EasyTable = require('easy-table');
 const updateNotifier = require('update-notifier');
 const args = require('args');
@@ -14,13 +13,14 @@ const portScanner = require('./portScanner');
 const headerLookup = require('./headerLookup');
 const urlExpander = require('./urlExpander');
 const reportBug = require('./reportBug');
-const { sleep, input } = require('./helper');
+const { input } = require('./helper');
 const gitRecon = require('./gitRecon');
 const domainAge = require('./domainAge');
 const subdomainScanner = require('./subdomainScanner');
 const pkg = require('../package.json');
 const exifMetadata = require('./exif');
 const scanUrl = require('./scanUrl');
+const youtubeLookup = require('./youtubeLookup');
 
 const notifier = updateNotifier({
   pkg,
@@ -28,7 +28,14 @@ const notifier = updateNotifier({
 });
 
 const takeOption = async () => {
-  const option = parseInt(await input('Your Option '));
+  const option = parseInt(
+    await input(
+      'Your Option ',
+      'select',
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 98, 99],
+    ),
+    10,
+  );
 
   switch (option) {
     case 1:
@@ -91,6 +98,10 @@ const takeOption = async () => {
       dnsLookup(null, true);
       break;
 
+    case 16:
+      youtubeLookup(null, true);
+      break;
+
     case 98:
       args.showHelp();
       break;
@@ -100,7 +111,6 @@ const takeOption = async () => {
       break;
 
     case 0:
-    case NaN:
       console.log(chalk.hex('#FFA500')('\nThank You for using Infoooze'));
       break;
 
@@ -110,10 +120,11 @@ const takeOption = async () => {
   }
 };
 
-const home = async (animationDelay = 300) => {
+const home = async () => {
   console.clear();
 
-  console.log(chalk.hex('#D546F2')(`
+  console.log(
+    chalk.hex('#D546F2')(`
    _____        __
   |_   _|      / _|
     | |  _ __ | |_ ___   ___   ___ _______
@@ -121,7 +132,8 @@ const home = async (animationDelay = 300) => {
    _| |_| | | | || (_) | (_) | (_) / /  __/
   |_____|_| |_|_| \\___/ \\___/ \\___/___\\___|
                                      ${chalk.greenBright(`v${pkg.version}`)}
-  `));
+  `),
+  );
 
   if (notifier.update) {
     console.log(
@@ -133,24 +145,24 @@ const home = async (animationDelay = 300) => {
   }
 
   console.log('\n\n');
-  await sleep(800);
 
   const optionsData = [
-    ['User Recon', 'Username reconnaissance'],
-    ['Mail Finder ', 'Find email with specific name'],
-    ['Useragent', 'Find browser info'],
-    ['Whoislookup', "Find doamin's whois info"],
-    ['InstaRecon', 'Find Instagram users info'],
-    ['IP Lookup', 'Find IP info'],
-    ['Ports Scan', 'Find open ports'],
-    ['Domain Age', 'Find website Age'],
-    ['Header Info', 'Find website headers'],
-    ['Website Scanner', 'Analyze suspicious URLs'],
-    ['Git Recon', 'Find github user info'],
-    ['Expand Url', 'Long url of shorten urls'],
-    ['Subdomain', 'Find subdomains of website'],
-    ['Exif Metadata', 'Extract Exif metadata from image'],
-    ['DNS Lookup', 'Domain name system lookup'],
+    ['User Recon', 'Search for a username across multiple platforms'],
+    ['Email Finder ', 'Search for an email associated with a specific username'],
+    ['Useragent', 'Finds browser information'],
+    ['Whois Info', 'Find registration information for a specific domain'],
+    ['Insta Recon', 'Find information of Instagram user'],
+    ['IP Lookup', 'Find information of a specific IP address'],
+    ['Ports Scan', 'Find Open Ports of a website'],
+    ['Website Age', 'Find out how long a website has been active'],
+    ['Header Info', 'View HTTP headers of a website'],
+    ['Website Scan', 'Analyze Suspicious URL'],
+    ['Git Recon', 'Find information of Github user'],
+    ['URL Expander', 'Expand shortened URLs to see the full destination'],
+    ['Subdomain', 'Find and enumerate the subdomains of a website'],
+    ['Exif Metadata', 'Extract Exif metadata from images'],
+    ['DNS Records', 'View DNS records for a specific domain'],
+    ['Youtube Metadata', 'View the metadata of a YouTube video'],
   ];
 
   const table = new EasyTable();
@@ -218,4 +230,3 @@ module.exports = {
   banner,
   home,
 };
-// module.exports = home;
